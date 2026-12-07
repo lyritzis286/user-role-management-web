@@ -1,59 +1,93 @@
-# AngularIntroduction
+# User Role Management - Web
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+Angular frontend client για το [`user-role-management-api`](https://github.com/lyritzis286/user-role-management-api) backend (Node.js/TypeScript). Το project ξεκίνησε ως βήμα-βήμα εκπαιδευτική εφαρμογή Angular (δείτε τα components `stepX-...`) και εξελίχθηκε ώστε να καλύπτει authentication, Google login, JWT-based session και role-based πρόσβαση (π.χ. admin-only οθόνες).
 
-## Development server
+## Τεχνολογίες
 
-To start a local development server, run:
+- **Angular 22** (standalone components, signals)
+- **Angular Material** & **Bootstrap 5** για UI
+- **RxJS**
+- **jwt-decode** για αποκωδικοποίηση JWT access token
+- **Vitest** για unit tests
 
-```bash
-ng serve
-```
+## Προαπαιτούμενα
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+- Node.js (συμβατό με Angular CLI 22)
+- npm `11.x`
+- Το backend [`user-role-management-api`](https://github.com/lyritzis286/user-role-management-api) να τρέχει τοπικά (default: `http://localhost:3003`)
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Εγκατάσταση
 
 ```bash
-ng generate --help
+npm install
 ```
 
-## Building
+## Ρύθμιση περιβάλλοντος
 
-To build the project run:
+Το API URL ορίζεται στα environment files:
+
+```ts
+// src/environments/environment.development.ts
+export const environment = {
+  apiUrl: 'http://localhost:3003',
+};
+```
+
+Προσαρμόστε το `apiUrl` ώστε να δείχνει στο backend σας.
+
+## Εκτέλεση (development server)
 
 ```bash
-ng build
+npm start
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+Η εφαρμογή θα είναι διαθέσιμη στο `http://localhost:4200/`. Θα γίνεται αυτόματο reload σε κάθε αλλαγή πηγαίου κώδικα.
 
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+## Build
 
 ```bash
-ng test
+npm run build
 ```
 
-## Running end-to-end tests
+Τα παραγόμενα αρχεία αποθηκεύονται στον φάκελο `dist/`.
 
-For end-to-end (e2e) testing, run:
+## Tests
 
 ```bash
-ng e2e
+npm test
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+Εκτελεί τα unit tests με το Vitest.
 
-## Additional Resources
+## Deploy (GitHub Pages)
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+```bash
+npm run gitdeploy
+```
+
+## Δομή project
+
+```
+src/app/
+├── components/         # Βήματα εκμάθησης Angular + οθόνες της εφαρμογής
+│   ├── step13-user-login/       # Login φόρμα (email/password)
+│   ├── step14-google-login/     # Google OAuth login
+│   ├── step15-create-user/      # Δημιουργία χρήστη (admin only)
+│   └── restricted-content-example/  # Παράδειγμα route με guard
+└── shared/
+    ├── guards/          # auth.guard, has-admin-role.guard
+    ├── interfaces/      # User, Role, Google user κ.ά.
+    └── services/        # UserService, GoogleService, auth interceptor
+```
+
+## Authentication & Authorization
+
+- Μετά το login, το backend επιστρέφει JWT `access_token`, το οποίο αποθηκεύεται στο `localStorage`.
+- Ο ρόλος/τα δικαιώματα του χρήστη προκύπτουν από αποκωδικοποίηση του token (`jwt-decode`).
+- Το `authGuardGuard` προστατεύει routes που απαιτούν συνδεδεμένο χρήστη.
+- Το `hasAdminRoleGuard` προστατεύει routes που απαιτούν ρόλο `ADMIN` (π.χ. δημιουργία χρήστη).
+- Ένα HTTP interceptor (`auth-interceptor`) επισυνάπτει το token στα αιτήματα προς το API.
+
+## Σχετικά repos
+
+- Backend API: [`user-role-management-api`](https://github.com/lyritzis286/user-role-management-api)
